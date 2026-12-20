@@ -1,0 +1,6 @@
+﻿Session,Mode,Interval_s,Speedup,Delay_ms,Loss_pct,Outage,Samples,Expected,ACK,Matched,Peak_C,Peak_s,Final_C,Alarm_s,Clear_s,Alarm_duration_s,Detection_s,Mean_RTT_ms,Fault_to_ACK_ms,Reduced_samples,Payload_kbit_per_sim_s
+efe7e5507b86455aaf2b6dc624e2c877,MQTT,0.1,5.0,0,0,0,1200,1200,1200,True,82.13,90.0,61.07,67.0,117.4,50.4,7.0,2.459,1403.061,0,17.3943
+06f0dad556cd4e7da4744ff62b178815,MQTT,0.5,5.0,0,0,0,240,240,240,True,82.13,90.0,61.2,68.0,117.5,49.5,8.0,2.626,1604.771,0,3.4703
+984699092c20471caadbba6e29a72fe8,MQTT,1.0,5.0,0,0,0,120,120,120,True,82.13,90.0,61.35,69.0,118.0,49.0,9.0,2.245,1803.739,0,1.7312
+ae8d442bed574c1ebe3c5b6722f75918,MQTT,2.0,5.0,0,0,0,60,60,60,True,82.13,90.0,61.68,72.0,118.0,46.0,12.0,2.283,2401.481,0,0.8645
+2fca3b63f7174af0b3eaf8b1891d0f7e,MQTT,5.0,5.0,0,0,0,24,24,24,True,82.13,90.0,62.76,80.0,,,20.0,2.011,4001.418,0,0.3455

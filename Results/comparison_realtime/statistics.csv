@@ -1,0 +1,3 @@
+﻿Mode,Interval_s,Speedup,Delay_ms,Loss_pct,Outage,Runs,Matched_runs,Peak_C_n,Peak_C_mean,Peak_C_sd,Detection_s_n,Detection_s_mean,Detection_s_sd,Alarm_duration_s_n,Alarm_duration_s_mean,Alarm_duration_s_sd,Mean_RTT_ms_n,Mean_RTT_ms_mean,Mean_RTT_ms_sd,Fault_to_ACK_ms_n,Fault_to_ACK_ms_mean,Fault_to_ACK_ms_sd,Payload_kbit_per_sim_s_n,Payload_kbit_per_sim_s_mean,Payload_kbit_per_sim_s_sd
+MQTT,1.0,1.0,0,0,0,1,1,1,82.13,,1,9.0,,1,49.0,,1,2.505,,1,9001.945,,1,1.7315,
+OPC UA,1.0,1.0,0,0,0,1,1,1,64.43,,1,9.0,,1,23.0,,1,2.606,,1,9002.938,,1,1.9985,

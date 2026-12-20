@@ -1,0 +1,3 @@
+﻿Session,Mode,Interval_s,Speedup,Delay_ms,Loss_pct,Outage,Samples,Expected,ACK,Matched,Peak_C,Peak_s,Final_C,Alarm_s,Clear_s,Alarm_duration_s,Detection_s,Mean_RTT_ms,Fault_to_ACK_ms,Reduced_samples,Payload_kbit_per_sim_s
+f27322c8e2244acd9389842301c10f76,MQTT,1.0,1.0,0,0,0,120,120,120,True,82.13,90.0,61.35,69.0,118.0,49.0,9.0,2.505,9001.945,0,1.7315
+102a274d3bee4e13a1f272c63bd548be,OPC UA,1.0,1.0,0,0,0,120,120,120,True,64.43,90.0,55.24,69.0,92.0,23.0,9.0,2.606,9002.938,27,1.9985

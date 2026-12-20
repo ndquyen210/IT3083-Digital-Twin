@@ -6,6 +6,41 @@ Dự án mô phỏng động cơ trên Ubuntu và chạy bản sao số trên Wi
 
 [Kho GitHub](https://github.com/ndquyen210/IT3083-Digital-Twin) · [Chạy thử](#demo) · [Thử nghiệm mạng](#network) · [Đọc CSV](#csv) · [Xử lý lỗi](#errors)
 
+[Video phát lại](Results/comparison_realtime/demo.mp4) · [So sánh thời gian thực](Results/comparison_realtime/summary.csv) · [Các chu kỳ gửi, tăng tốc 5 lần](Results/lab_20261219_034808_618680/experiments.png)
+
+## Chạy nhanh trên một máy
+
+Dùng Python 3.10–3.12. Từ thư mục dự án trên Ubuntu, tạo môi trường một lần rồi chạy thử.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest -v
+python lab.py --mode compare
+```
+
+Trên Windows dùng `.venv\Scripts\python.exe` sau khi cài đặt ở mục 3. Chế độ local tự mở aMQTT trên cổng ngẫu nhiên của 127.0.0.1, khởi động hai tiến trình riêng và dừng broker sau mỗi lượt. Không cần mật khẩu cho lượt local. Chế độ OPC UA mở thêm máy chủ cục bộ để nhận lệnh. Chỉ dùng cấu hình mô phỏng này trong lab riêng.
+
+| Lệnh | Mục đích |
+|---|---|
+| `python lab.py --mode base --live` | Xem trực tiếp phiên giám sát 120 giây trên máy có giao diện đồ họa. Chờ cửa sổ tự đóng. |
+| `python lab.py --mode opc` | Chạy riêng phiên giảm tải 120 giây |
+| `python lab.py --mode compare` | Chạy lần lượt hai phiên để so sánh, khoảng 4 phút |
+| `python lab.py --mode intervals --repeat 3` | Chạy 5 chu kỳ gửi, mỗi chu kỳ 3 lượt |
+| `python lab.py --mode compare --speedup 5` | Kiểm tra nhanh ở tốc độ gấp 5. Không dùng thời gian thực của lượt này để kết luận về mạng. |
+
+Mỗi lệnh tạo thư mục riêng dưới `Results/lab_*`. Mở `comparison.png` và `summary.csv` để xem từng phiên, `statistics.csv` cho trung bình và độ lệch chuẩn mẫu theo cấu hình. Cột sd trống khi chỉ có một quan sát. `Matched` kiểm tra đủ số thứ tự và trạng thái của từng ACK. Tệp `experiments.png` so sánh các mức khi chạy thử nghiệm một yếu tố. Mỗi thư mục con chứa CSV, log hai phía và ảnh đồ thị. Khi xem trực tiếp, RTT được chuyển trong mẫu tiếp theo. CSV phía động cơ chứa RTT chính xác của từng ACK. Trạng thái quá hạn xuất hiện khi không nhận dữ liệu lâu hơn max(2 giây, 2,5 chu kỳ) trước mẫu cuối.
+
+Để tạo video phát lại từ một cặp phiên hoàn chỉnh, thay đường dẫn bên dưới bằng thư mục mà lệnh compare in ra. Video hiển thị bốn mẫu mỗi giây.
+
+```bash
+python demo_video.py Results/comparison_realtime
+python analyze.py Results/comparison_realtime
+```
+
+Các mục tiếp theo mô tả cách triển khai hai máy. Trên mỗi máy có thể đổi `--broker`, `--port`, `--user`, `--out` và `--url` cho OPC UA. Hai đầu phải dùng chung URL OPC UA. Mật khẩu MQTT nhập qua lời nhắc hoặc biến môi trường MQTT_PASSWORD. Không bật chế độ điều khiển trên mạng công cộng. Máy chủ thử nghiệm cho phép ghi không mã hóa. Nếu Ubuntu thiếu giao diện Matplotlib, cài python3-tk và chạy từ phiên desktop, hoặc bỏ --live để lưu ảnh.
+
 ## 1. Chọn kịch bản
 
 | Mục tiêu | Windows chạy trước | Ubuntu chạy sau |
@@ -17,7 +52,7 @@ Dự án mô phỏng động cơ trên Ubuntu và chạy bản sao số trên Wi
 Mỗi lần chỉ mở một cặp chương trình. Hai bản Windows cùng đăng ký một chủ đề có thể cùng trả ACK. Khi chuyển kịch bản, chờ Ubuntu kết thúc, đóng đồ thị cũ và giữ nguyên Mosquitto.
 
 - `mosquitto.conf` chứa cấu hình broker. Tệp mật khẩu do người chạy tự tạo.
-- `requirements.txt` liệt kê thư viện cho bản MQTT. Bản mở rộng cần cài thêm `asyncua` ở cả hai máy.
+- `requirements.txt` liệt kê thư viện cho bản MQTT. Danh sách đã bao gồm asyncua, aMQTT và thư viện xuất video.
 - `Results/ket_qua_5_phien.csv` lưu năm phiên MQTT. Tách dữ liệu theo cột `Session` trước khi tính.
 - [Phân tích Wireshark](Wireshark/Phan_tich.md) hướng dẫn đọc [bản ghi MQTT](Wireshark/mqtt_publish.pcapng).
 - Nếu thiếu hai tệp có đuôi `_opcua.py`, vẫn có thể chạy hai kịch bản đầu. Kiểm tra đủ hai tệp trước khi chạy phiên điều khiển.
@@ -69,14 +104,14 @@ Nếu đã có môi trường cài đủ thư viện, dùng trình Python của 
 
 ### Ubuntu
 
-Tạo thư mục bằng `mkdir -p ~/DigitalTwin`. Chép `motor_simulator.py`, `motor_disconnect.py` và `motor_opcua.py` vào đó, ví dụ qua thư mục chia sẻ VirtualBox. Không chép môi trường Python từ Windows.
+Tạo thư mục bằng `mkdir -p ~/DigitalTwin`. Chép `motor_simulator.py`, `motor_disconnect.py`, `network_lab.py` và `motor_opcua.py` vào đó, ví dụ qua thư mục chia sẻ VirtualBox. Không chép môi trường Python từ Windows.
 
 ```bash
 cd ~/DigitalTwin
 ls -lh motor*.py
 python3 --version
 sudo apt update
-sudo apt install python3-venv iproute2
+sudo apt install python3-venv python3-tk iproute2
 python3 -m venv venv
 source venv/bin/activate
 python -m pip install 'paho-mqtt>=2,<3' asyncua
@@ -125,7 +160,7 @@ Set-Location D:\DigitalTwin
 .\.venv\Scripts\python.exe .\digital_twin.py
 ```
 
-Nhập mật khẩu MQTT. Chờ đồ thị và dòng `San sang nhan du lieu!` trước khi phát mẫu.
+Nhập mật khẩu MQTT. Chờ đồ thị và dòng `MQTT READY` trước khi phát mẫu.
 
 **Terminal Ubuntu**
 
@@ -185,45 +220,22 @@ Kiểm tra cả dòng `OPC UA da ghi` trên Windows và tốc độ, công suấ
 
 Dùng cặp chương trình MQTT ở lượt 1, trừ kịch bản E. Mỗi lần chỉ thay đổi một yếu tố. Ghi cấu hình, thời điểm và tên tệp kết quả. Chỉ thao tác trên card Host-only dành riêng cho máy ảo lab. Các lệnh thay hàng đợi gốc có thể làm mất cấu hình tùy chỉnh. Nếu card đang có cấu hình khác cần giữ, hãy dùng máy ảo thử nghiệm riêng.
 
-### B · Chu kỳ gửi
+### Chạy từng nhóm thử nghiệm
 
-Tạo bản sao `cp motor_simulator.py motor_interval.py`. Trong bản sao, lần lượt đặt `SEND_INTERVAL` bằng 0.1, 0.5, 1.0, 2.0, 5.0. Chạy `python motor_interval.py` cho từng giá trị. Giữ `dt = 0.05` và `DURATION = 120`. Số mẫu dự kiến lần lượt là 1.200, 240, 120, 60 và 24.
-
-### C · Độ trễ và D · Mất gói
-
-Nhóm C dùng chu kỳ 0,5 giây với các mức trễ 0, 500, 1.000 và 1.500 ms. Nhóm D dùng chu kỳ 1 giây với tỷ lệ loại 0%, 1%, 5% và 10%. Trước từng lượt, xem hàng đợi bằng `tc qdisc show dev enp0s8`. Ví dụ sau áp dụng trễ 500 ms cho lượt C.
+Giữ Digital Twin ở chế độ đồ họa trên Windows để nhận nhiều phiên. Trên Ubuntu kiểm tra tên card và hàng đợi bằng `tc qdisc show dev enp0s8`. Chỉ dùng card riêng của lab. Bổ sung `--dry-run` để in danh sách lệnh mà không thay đổi mạng. Có thể thêm `--repeat 3` để lặp ba lần.
 
 ```bash
-sudo tc qdisc replace dev enp0s8 root netem delay 500ms
-tc -s qdisc show dev enp0s8
-python motor_interval.py
-tc -s qdisc show dev enp0s8
-sudo tc qdisc del dev enp0s8 root
+python network_lab.py interval
+python network_lab.py delay --interface enp0s8
+python network_lab.py loss --interface enp0s8
+python network_lab.py outage --interface enp0s8
 ```
 
-Ví dụ cho lượt D ở mức loại 5% sau khi đã bỏ trễ.
+Nhóm interval dùng chu kỳ 0,1 / 0,5 / 1 / 2 / 5 giây. Nhóm delay dùng chu kỳ 0,5 giây với mức 0 / 100 / 500 / 1000 / 1500 ms. Nhóm loss dùng chu kỳ 1 giây và mức 0 / 1 / 5 / 10%. Nhóm outage loại 100% gói chiều gửi từ giây 65 tới trước giây 75. Đây là cấu hình loại gói, không khẳng định TCP bị đóng. Chạy riêng một lượt bằng `python motor_simulator.py --interval 0.5` hoặc `sudo -v` rồi `python motor_disconnect.py --interface enp0s8`.
 
-```bash
-sudo tc qdisc replace dev enp0s8 root netem loss 5%
-tc -s qdisc show dev enp0s8
-python motor_simulator.py
-tc -s qdisc show dev enp0s8
-sudo tc qdisc del dev enp0s8 root
-```
+Chương trình yêu cầu quyền sudo cho tc, sử dụng qdisc add với handle 3083: và dọn trong finally. Nếu đã có qdisc tùy chỉnh, chương trình dừng khi không thể thêm. Không xóa hàng đợi có sẵn. Nếu tiến trình bị buộc dừng, kiểm tra lại bằng tc và chỉ gỡ hàng đợi do phiên này tạo khi còn handle 3083:. Đo tỷ lệ loại thực bằng bộ đếm `tc -s qdisc show dev enp0s8` trong lúc chạy. Tệp tc_<session>.log ghi bộ đếm lúc bắt đầu và kết thúc. Cột Loss_pct ghi tỷ lệ cấu hình.
 
-Đổi giá trị trong lệnh đầu để thử mức khác. Lấy hiệu bộ đếm cuối và đầu của cùng một hàng đợi. Tỷ lệ loại quan sát bằng `100 × Δdropped / (Δsent + Δdropped)` khi tổng dương và hàng đợi đã rỗng. Các bộ đếm tính mọi gói ra trên card. Để biết có thiếu mẫu ứng dụng hay không, đối chiếu cột Sequence theo từng phiên.
-
-### E · Gián đoạn 10 giây
-
-Mở `digital_twin.py` trên Windows. Trong Terminal Ubuntu đã kích hoạt môi trường, chạy từng dòng.
-
-```bash
-sudo -v
-python motor_disconnect.py
-tc qdisc show dev enp0s8
-```
-
-Lệnh đầu xác thực quyền cho `sudo -n` của chương trình. Từ giây 65 đến trước giây 75, netem loại 100% gói chiều Ubuntu gửi đi. Chương trình đặt lại 0% sau đó. Nếu còn hàng đợi netem do bài thử tạo, kể cả khi thử nghiệm bị ngắt, chạy `sudo tc qdisc del dev enp0s8 root` rồi kiểm tra lại. Việc chặn gói trong 10 giây chưa đủ chứng minh kết nối TCP bị đóng.
+Chép CSV của hai máy vào cùng thư mục riêng cho từng nhóm rồi chạy `python analyze.py đường_dẫn_thư_mục`. Chương trình ghép theo Session. CSV ACK cũ thiếu Session không được ghép tự động. Hãy kiểm tra cột Matched và số mẫu trước khi dùng các thống kê. Đồ thị RTT phản ánh cả xử lý ứng dụng.
 
 <a id="csv"></a>
 
